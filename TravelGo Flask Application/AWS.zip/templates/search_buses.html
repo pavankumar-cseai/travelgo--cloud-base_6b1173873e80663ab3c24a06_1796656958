@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Search Buses — TravelGo{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1 class="page-title">Search Buses</h1>
+  <span class="result-sub">{{ buses|length }} bus(es) available</span>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <form method="get" action="{{ url_for('search_buses_view') }}" class="form-grid">
+    <div class="form-group">
+      <label for="origin">Origin</label>
+      <input id="origin" name="origin" type="text" class="form-control" value="{{ origin }}" placeholder="e.g. Mumbai">
+    </div>
+    <div class="form-group">
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="e.g. Pune">
+    </div>
+    <div class="form-group">
+      <label for="date">Travel Date</label>
+      <input id="date" name="date" type="date" class="form-control" value="{{ travel_date }}">
+    </div>
+    <div class="form-group">
+      <label for="bus_type">Bus Type</label>
+      <select id="bus_type" name="bus_type" class="form-control">
+        <option value="all" {% if bus_type == 'all' %}selected{% endif %}>All Types</option>
+        <option value="AC Sleeper" {% if bus_type == 'AC Sleeper' %}selected{% endif %}>AC Sleeper</option>
+        <option value="Volvo Semi-Sleeper" {% if bus_type == 'Volvo Semi-Sleeper' %}selected{% endif %}>Volvo Semi-Sleeper</option>
+        <option value="Express Seater" {% if bus_type == 'Express Seater' %}selected{% endif %}>Express Seater</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter Buses</button>
+  </form>
+</div>
+
+<div class="result-list">
+  {% for bus in buses %}
+    <div class="card result-card">
+      <div class="result-meta">
+        <div class="result-title">
+          {{ bus.operator }}
+          <span class="badge badge-category">{{ bus.bus_type }}</span>
+        </div>
+        <div class="result-route">{{ bus.origin }} &rarr; {{ bus.destination }}</div>
+        <div class="result-sub">
+          Departs {{ bus.departure }} &bull; Arrives {{ bus.arrival }} &bull; Duration {{ bus.duration }} &bull; &#9733; {{ bus.rating }}
+        </div>
+        <div class="amenities">
+          {% for a in bus.amenities %}
+            <span class="amenity-chip">{{ a }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="result-price-box">
+        <div class="price-tag">₹{{ "%.2f"|format(bus.price) }} <span>/ seat</span></div>
+        <a href="{{ url_for('book_bus', item_id=bus.id, date=travel_date) }}" class="btn btn-primary">
+          Select Seats
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>No buses matched your search. Try clearing the origin or destination filter.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

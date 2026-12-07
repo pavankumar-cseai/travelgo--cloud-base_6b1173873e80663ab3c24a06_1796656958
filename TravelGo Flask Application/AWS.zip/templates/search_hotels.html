@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Search Hotels — TravelGo{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1 class="page-title">Search Hotels</h1>
+  <span class="result-sub">{{ hotels|length }} stay(s) found</span>
+</div>
+
+<div class="filter-pills">
+  <a href="{{ url_for('search_hotels_view', city=city, check_in=check_in, check_out=check_out, tier='all') }}"
+     class="pill-link {% if tier == 'all' %}active{% endif %}">All Stays</a>
+  <a href="{{ url_for('search_hotels_view', city=city, check_in=check_in, check_out=check_out, tier='luxury') }}"
+     class="pill-link {% if tier == 'luxury' %}active{% endif %}">Luxury Hotels</a>
+  <a href="{{ url_for('search_hotels_view', city=city, check_in=check_in, check_out=check_out, tier='budget') }}"
+     class="pill-link {% if tier == 'budget' %}active{% endif %}">Budget Hotels</a>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <form method="get" action="{{ url_for('search_hotels_view') }}" class="form-grid">
+    <div class="form-group">
+      <label for="city">City or Neighborhood</label>
+      <input id="city" name="city" type="text" class="form-control" value="{{ city }}" placeholder="e.g. Mumbai, Bengaluru, Jaipur">
+    </div>
+    <div class="form-group">
+      <label for="tier">Hotel Tier</label>
+      <select id="tier" name="tier" class="form-control">
+        <option value="all" {% if tier == 'all' %}selected{% endif %}>All (Luxury & Budget)</option>
+        <option value="luxury" {% if tier == 'luxury' %}selected{% endif %}>Luxury</option>
+        <option value="budget" {% if tier == 'budget' %}selected{% endif %}>Budget</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="max_price">Max Price / Night (₹)</label>
+      <input id="max_price" name="max_price" type="number" min="50" step="10" class="form-control" value="{{ max_price }}" placeholder="Any">
+    </div>
+    <div class="form-group">
+      <label for="min_stars">Min Stars</label>
+      <select id="min_stars" name="min_stars" class="form-control">
+        <option value="" {% if not min_stars %}selected{% endif %}>Any</option>
+        <option value="3" {% if min_stars == '3' %}selected{% endif %}>3+ Stars</option>
+        <option value="4" {% if min_stars == '4' %}selected{% endif %}>4+ Stars</option>
+        <option value="5" {% if min_stars == '5' %}selected{% endif %}>5 Stars</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter Hotels</button>
+  </form>
+</div>
+
+<div class="result-list">
+  {% for hotel in hotels %}
+    <div class="card result-card">
+      <div class="result-meta">
+        <div class="result-title">
+          {{ hotel.name }}
+          <span class="badge badge-{{ hotel.tier }}">{{ hotel.tier }}</span>
+        </div>
+        <div class="result-route">{{ hotel.city }} &mdash; {{ hotel.neighborhood }}</div>
+        <div class="result-sub">{{ hotel.stars }}-Star &bull; &#9733; {{ hotel.rating }} &bull; {{ hotel.description }}</div>
+        <div class="amenities">
+          {% for a in hotel.amenities %}
+            <span class="amenity-chip">{{ a }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="result-price-box">
+        <div class="price-tag">₹{{ "%.2f"|format(hotel.price_per_night) }} <span>/ night</span></div>
+        <a href="{{ url_for('book_item', category='hotel', item_id=hotel.id, date=check_in, check_out=check_out) }}" class="btn btn-primary">
+          Book Hotel
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>No hotels matched your filters. Try switching between Luxury and Budget or clearing price limits.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
