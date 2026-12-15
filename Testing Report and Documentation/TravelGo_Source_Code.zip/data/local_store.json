@@ -1,0 +1,35 @@
+{
+  "users": {
+    "abhaykaashyap@gmail.com": {
+      "email": "abhaykaashyap@gmail.com",
+      "name": "abhay",
+      "password_hash": "scrypt:32768:8:1$dLHucs0YQCSsSKkq$1ce793c373b5f94779d395ac5565e40a4e0d687e82c4e60deefe5c13d8661846da09fe069aaad05270fe212abfdbbb51e97fc6b4ff3d178da5e9c88a70c0e5de",
+      "created_at": "2026-12-07T16:16:15.153319+00:00"
+    }
+  },
+  "bookings": {
+    "TG-063F2357": {
+      "booking_id": "TG-063F2357",
+      "user_email": "abhaykaashyap@gmail.com",
+      "passenger_name": "abhay",
+      "contact_phone": "N/A",
+      "category": "hotel",
+      "item_id": "HTL-401",
+      "title": "The Taj Mahal Palace (Luxury)",
+      "route_or_location": "Mumbai \u2014 Colaba",
+      "travel_date": "2026-12-07",
+      "selected_option": "Deluxe King Suite",
+      "quantity": 1,
+      "unit_price": 14500.0,
+      "taxes": 1450.0,
+      "total_price": 15950.0,
+      "status": "Confirmed",
+      "created_at": "2026-12-07T16:16:21.125909+00:00",
+      "room_type": "Deluxe King Suite",
+      "hotel_tier": "Luxury",
+      "nights": 1,
+      "rooms": 1,
+      "check_out": "2026-12-07"
+    }
+  }
+}

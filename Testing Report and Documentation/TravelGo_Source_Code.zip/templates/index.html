@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}TravelGo — Book Buses, Trains, Flights & Hotels{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Every journey, one seamless booking hub.</h1>
+  <p>Search intercity buses with live seat selection, high-speed trains, nonstop flights, and curated luxury or budget hotels.</p>
+
+  <div class="search-tabs">
+    <button type="button" class="tab-btn active" data-tab-target="buses">Buses</button>
+    <button type="button" class="tab-btn" data-tab-target="trains">Trains</button>
+    <button type="button" class="tab-btn" data-tab-target="flights">Flights</button>
+    <button type="button" class="tab-btn" data-tab-target="hotels">Hotels</button>
+  </div>
+
+  <!-- Buses Tab -->
+  <div class="search-panel active" data-tab-panel="buses">
+    <form action="{{ url_for('search_buses_view') }}" method="get" class="form-grid">
+      <div class="form-group">
+        <label for="bus-origin">From</label>
+        <input id="bus-origin" type="text" name="origin" class="form-control" placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label for="bus-dest">To</label>
+        <input id="bus-dest" type="text" name="destination" class="form-control" placeholder="e.g. Pune">
+      </div>
+      <div class="form-group">
+        <label for="bus-date">Travel Date</label>
+        <input id="bus-date" type="date" name="date" class="form-control" value="{{ today_iso }}">
+      </div>
+      <div class="form-group">
+        <label for="bus-type">Bus Type</label>
+        <select id="bus-type" name="bus_type" class="form-control">
+          <option value="all">All Types</option>
+          <option value="AC Sleeper">AC Sleeper</option>
+          <option value="Volvo Semi-Sleeper">Volvo Semi-Sleeper</option>
+          <option value="Express Seater">Express Seater</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Search Buses</button>
+    </form>
+  </div>
+
+  <!-- Trains Tab -->
+  <div class="search-panel" data-tab-panel="trains">
+    <form action="{{ url_for('search_trains_view') }}" method="get" class="form-grid">
+      <div class="form-group">
+        <label for="train-origin">From</label>
+        <input id="train-origin" type="text" name="origin" class="form-control" placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label for="train-dest">To</label>
+        <input id="train-dest" type="text" name="destination" class="form-control" placeholder="e.g. Ahmedabad">
+      </div>
+      <div class="form-group">
+        <label for="train-date">Travel Date</label>
+        <input id="train-date" type="date" name="date" class="form-control" value="{{ today_iso }}">
+      </div>
+      <div class="form-group">
+        <label for="train-class">Class</label>
+        <select id="train-class" name="travel_class" class="form-control">
+          <option value="all">All Classes</option>
+          <option value="First Class">First Class</option>
+          <option value="Business">Business</option>
+          <option value="Coach">Coach</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Search Trains</button>
+    </form>
+  </div>
+
+  <!-- Flights Tab -->
+  <div class="search-panel" data-tab-panel="flights">
+    <form action="{{ url_for('search_flights_view') }}" method="get" class="form-grid">
+      <div class="form-group">
+        <label for="flight-origin">From</label>
+        <input id="flight-origin" type="text" name="origin" class="form-control" placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label for="flight-dest">To</label>
+        <input id="flight-dest" type="text" name="destination" class="form-control" placeholder="e.g. Delhi">
+      </div>
+      <div class="form-group">
+        <label for="flight-date">Departure</label>
+        <input id="flight-date" type="date" name="date" class="form-control" value="{{ today_iso }}">
+      </div>
+      <div class="form-group">
+        <label for="flight-cabin">Cabin</label>
+        <select id="flight-cabin" name="cabin_class" class="form-control">
+          <option value="all">All Cabins</option>
+          <option value="Economy">Economy</option>
+          <option value="Premium Economy">Premium Economy</option>
+          <option value="Business">Business</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Search Flights</button>
+    </form>
+  </div>
+
+  <!-- Hotels Tab -->
+  <div class="search-panel" data-tab-panel="hotels">
+    <form action="{{ url_for('search_hotels_view') }}" method="get" class="form-grid">
+      <div class="form-group">
+        <label for="hotel-city">City</label>
+        <input id="hotel-city" type="text" name="city" class="form-control" placeholder="e.g. Mumbai, Bengaluru">
+      </div>
+      <div class="form-group">
+        <label for="hotel-checkin">Check-In</label>
+        <input id="hotel-checkin" type="date" name="check_in" class="form-control" value="{{ today_iso }}">
+      </div>
+      <div class="form-group">
+        <label for="hotel-tier">Hotel Tier</label>
+        <select id="hotel-tier" name="tier" class="form-control">
+          <option value="all">All (Luxury & Budget)</option>
+          <option value="luxury">Luxury (5-Star)</option>
+          <option value="budget">Budget (Value)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Search Hotels</button>
+    </form>
+  </div>
+</section>
+
+<section style="margin-bottom: 2.25rem;">
+  <div class="section-header">
+    <h2>Featured Hotels (Luxury &amp; Budget)</h2>
+    <a href="{{ url_for('search_hotels_view') }}" class="btn btn-outline btn-sm">Explore All Hotels</a>
+  </div>
+  <div class="grid-cards">
+    {% for hotel in featured_hotels %}
+      <div class="card">
+        <div class="result-title">
+          {{ hotel.name }}
+          <span class="badge badge-{{ hotel.tier }}">{{ hotel.tier }}</span>
+        </div>
+        <div class="result-route">{{ hotel.city }} &mdash; {{ hotel.neighborhood }}</div>
+        <p class="result-sub" style="margin: 0.5rem 0;">{{ hotel.description }}</p>
+        <div class="amenities">
+          {% for a in hotel.amenities[:3] %}
+            <span class="amenity-chip">{{ a }}</span>
+          {% endfor %}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+          <div class="price-tag">₹{{ "%.0f"|format(hotel.price_per_night) }} <span>/ night</span></div>
+          <a href="{{ url_for('book_item', category='hotel', item_id=hotel.id) }}" class="btn btn-primary btn-sm">Book Stay</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>Quick Departures</h2>
+    <a href="{{ url_for('search_buses_view') }}" class="btn btn-outline btn-sm">Browse All Routes</a>
+  </div>
+  <div class="grid-cards">
+    {% for bus in featured_buses %}
+      <div class="card">
+        <span class="badge badge-category">Bus</span>
+        <div class="result-title" style="margin-top:0.35rem;">{{ bus.operator }}</div>
+        <div class="result-route">{{ bus.origin }} &rarr; {{ bus.destination }}</div>
+        <p class="result-sub">{{ bus.departure }} &bull; {{ bus.duration }} &bull; {{ bus.bus_type }}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+          <div class="price-tag">₹{{ "%.0f"|format(bus.price) }} <span>/ seat</span></div>
+          <a href="{{ url_for('book_bus', item_id=bus.id, date=today_iso) }}" class="btn btn-primary btn-sm">Select Seats</a>
+        </div>
+      </div>
+    {% endfor %}
+    {% for flight in featured_flights[:1] %}
+      <div class="card">
+        <span class="badge badge-category">Flight</span>
+        <div class="result-title" style="margin-top:0.35rem;">{{ flight.airline }} ({{ flight.flight_number }})</div>
+        <div class="result-route">{{ flight.origin }} &rarr; {{ flight.destination }}</div>
+        <p class="result-sub">{{ flight.departure }} &bull; {{ flight.duration }} &bull; {{ flight.stops }}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+          <div class="price-tag">₹{{ "%.0f"|format(flight.classes['Economy']) }} <span>from</span></div>
+          <a href="{{ url_for('book_item', category='flight', item_id=flight.id, date=today_iso) }}" class="btn btn-primary btn-sm">Book Flight</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

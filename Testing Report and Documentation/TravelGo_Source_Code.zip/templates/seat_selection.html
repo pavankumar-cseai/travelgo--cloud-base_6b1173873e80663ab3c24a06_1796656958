@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ bus.operator }} — TravelGo{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="page-title">Select Your Bus Seats</h1>
+    <p class="result-sub">{{ bus.operator }} ({{ bus.bus_type }}) &bull; {{ bus.origin }} &rarr; {{ bus.destination }} &bull; {{ travel_date }} ({{ bus.departure }})</p>
+  </div>
+  <a href="{{ url_for('search_buses_view', date=travel_date) }}" class="btn btn-outline btn-sm">&larr; Back to Buses</a>
+</div>
+
+<div class="seat-layout-grid">
+  <div class="card">
+    <h2 style="margin-bottom: 1rem; font-size: 1.15rem;">Interactive Seat Map (₹{{ "%.2f"|format(bus.price) }} / seat)</h2>
+
+    <div id="bus-seat-map" class="bus-cabin" data-unit-price="{{ bus.price }}">
+      <div class="driver-row">
+        <span class="driver-badge">DRIVER</span>
+      </div>
+
+      {% for row in seat_map %}
+        <div class="seat-row">
+          {% for seat in row.seats[:2] %}
+            <button
+              type="button"
+              class="seat-btn {% if seat.is_booked %}booked{% endif %}"
+              data-seat="{{ seat.label }}"
+              title="{{ seat.label }} ({{ seat.seat_type }})"
+              {% if seat.is_booked %}disabled{% endif %}
+            >{{ seat.label }}</button>
+          {% endfor %}
+
+          <div aria-hidden="true"></div>
+
+          {% for seat in row.seats[2:] %}
+            <button
+              type="button"
+              class="seat-btn {% if seat.is_booked %}booked{% endif %}"
+              data-seat="{{ seat.label }}"
+              title="{{ seat.label }} ({{ seat.seat_type }})"
+              {% if seat.is_booked %}disabled{% endif %}
+            >{{ seat.label }}</button>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="seat-legend">
+        <div class="legend-item"><span class="legend-box available"></span> Available</div>
+        <div class="legend-item"><span class="legend-box selected"></span> Selected</div>
+        <div class="legend-item"><span class="legend-box booked"></span> Booked</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom: 1rem; font-size: 1.15rem;">Passenger &amp; Fare Summary</h2>
+
+    <form method="post" action="{{ url_for('book_bus', item_id=bus.id, date=travel_date) }}" class="auth-form">
+      <input type="hidden" name="date" value="{{ travel_date }}">
+      <input type="hidden" id="selected-seats-input" name="selected_seats" value="">
+
+      <div class="form-group">
+        <label for="passenger_name">Primary Passenger Name</label>
+        <input id="passenger_name" name="passenger_name" type="text" class="form-control" required value="{{ current_user.name if current_user else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label for="contact_phone">Contact Phone</label>
+        <input id="contact_phone" name="contact_phone" type="tel" class="form-control" placeholder="+1 555-0199">
+      </div>
+
+      <div style="background: var(--surface-alt); padding: 1rem; border-radius: 10px;">
+        <div class="summary-row">
+          <span>Selected Seats</span>
+          <strong id="selected-seats-display">None selected</strong>
+        </div>
+        <div class="summary-row">
+          <span>Fare Subtotal</span>
+          <span id="fare-subtotal">₹0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Taxes &amp; Fees (8%)</span>
+          <span id="fare-taxes">₹0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="fare-total">₹0.00</span>
+        </div>
+      </div>
+
+      <button id="confirm-seat-btn" type="submit" class="btn btn-primary" disabled>
+        Confirm Bus Booking
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
