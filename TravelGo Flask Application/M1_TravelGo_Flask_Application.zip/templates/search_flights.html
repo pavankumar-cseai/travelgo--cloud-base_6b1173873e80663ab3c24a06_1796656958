@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Search Flights — TravelGo{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1 class="page-title">Search Flights</h1>
+  <span class="result-sub">{{ flights|length }} flight(s) available</span>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <form method="get" action="{{ url_for('search_flights_view') }}" class="form-grid">
+    <div class="form-group">
+      <label for="origin">Origin</label>
+      <input id="origin" name="origin" type="text" class="form-control" value="{{ origin }}" placeholder="e.g. Mumbai">
+    </div>
+    <div class="form-group">
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="e.g. Delhi">
+    </div>
+    <div class="form-group">
+      <label for="date">Departure Date</label>
+      <input id="date" name="date" type="date" class="form-control" value="{{ travel_date }}">
+    </div>
+    <div class="form-group">
+      <label for="cabin_class">Cabin</label>
+      <select id="cabin_class" name="cabin_class" class="form-control">
+        <option value="all" {% if cabin_class == 'all' %}selected{% endif %}>All Cabins</option>
+        <option value="Economy" {% if cabin_class == 'Economy' %}selected{% endif %}>Economy</option>
+        <option value="Premium Economy" {% if cabin_class == 'Premium Economy' %}selected{% endif %}>Premium Economy</option>
+        <option value="Business" {% if cabin_class == 'Business' %}selected{% endif %}>Business</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="stops">Stops</label>
+      <select id="stops" name="stops" class="form-control">
+        <option value="all" {% if stops == 'all' %}selected{% endif %}>Any</option>
+        <option value="Nonstop" {% if stops == 'Nonstop' %}selected{% endif %}>Nonstop</option>
+        <option value="1 Stop" {% if stops == '1 Stop' %}selected{% endif %}>1 Stop</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter Flights</button>
+  </form>
+</div>
+
+<div class="result-list">
+  {% for flight in flights %}
+    <div class="card result-card">
+      <div class="result-meta">
+        <div class="result-title">
+          {{ flight.airline }}
+          <span class="badge badge-category">{{ flight.flight_number }} &bull; {{ flight.stops }}</span>
+        </div>
+        <div class="result-route">{{ flight.origin }} &rarr; {{ flight.destination }}</div>
+        <div class="result-sub">
+          Departs {{ flight.departure }} &bull; Arrives {{ flight.arrival }} &bull; Duration {{ flight.duration }} &bull; &#9733; {{ flight.rating }}
+        </div>
+        <div class="amenities">
+          {% for a in flight.amenities %}
+            <span class="amenity-chip">{{ a }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="result-price-box">
+        <div class="price-tag">₹{{ "%.2f"|format(flight.classes['Economy']) }} <span>from</span></div>
+        <a href="{{ url_for('book_item', category='flight', item_id=flight.id, date=travel_date) }}" class="btn btn-primary">
+          Book Flight
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>No flights matched your search. Try adjusting your filters.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
