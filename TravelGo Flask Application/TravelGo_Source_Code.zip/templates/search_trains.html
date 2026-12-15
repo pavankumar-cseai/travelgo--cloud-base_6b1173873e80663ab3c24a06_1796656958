@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Search Trains — TravelGo{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1 class="page-title">Search Trains</h1>
+  <span class="result-sub">{{ trains|length }} train(s) available</span>
+</div>
+
+<div class="card" style="margin-bottom: 1.5rem;">
+  <form method="get" action="{{ url_for('search_trains_view') }}" class="form-grid">
+    <div class="form-group">
+      <label for="origin">Origin</label>
+      <input id="origin" name="origin" type="text" class="form-control" value="{{ origin }}" placeholder="e.g. Mumbai">
+    </div>
+    <div class="form-group">
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" type="text" class="form-control" value="{{ destination }}" placeholder="e.g. Delhi">
+    </div>
+    <div class="form-group">
+      <label for="date">Travel Date</label>
+      <input id="date" name="date" type="date" class="form-control" value="{{ travel_date }}">
+    </div>
+    <div class="form-group">
+      <label for="travel_class">Class</label>
+      <select id="travel_class" name="travel_class" class="form-control">
+        <option value="all" {% if travel_class == 'all' %}selected{% endif %}>All Classes</option>
+        <option value="First Class" {% if travel_class == 'First Class' %}selected{% endif %}>First Class</option>
+        <option value="Business" {% if travel_class == 'Business' %}selected{% endif %}>Business</option>
+        <option value="Coach" {% if travel_class == 'Coach' %}selected{% endif %}>Coach</option>
+        <option value="Sleeper" {% if travel_class == 'Sleeper' %}selected{% endif %}>Sleeper Roomette</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter Trains</button>
+  </form>
+</div>
+
+<div class="result-list">
+  {% for train in trains %}
+    <div class="card result-card">
+      <div class="result-meta">
+        <div class="result-title">
+          {{ train.name }}
+          <span class="badge badge-category">{{ train.train_number }}</span>
+        </div>
+        <div class="result-route">{{ train.origin }} &rarr; {{ train.destination }}</div>
+        <div class="result-sub">
+          Departs {{ train.departure }} &bull; Arrives {{ train.arrival }} &bull; Duration {{ train.duration }} &bull; &#9733; {{ train.rating }}
+        </div>
+        <div class="amenities">
+          {% for cls, price in train.classes.items() %}
+            <span class="amenity-chip">{{ cls }}: ₹{{ "%.0f"|format(price) }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="result-price-box">
+        <div class="price-tag">₹{{ "%.2f"|format(train.classes.values()|min) }} <span>from</span></div>
+        <a href="{{ url_for('book_item', category='train', item_id=train.id, date=travel_date) }}" class="btn btn-primary">
+          Book Train
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>No trains matched your search. Try broadening your filters.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — TravelGo{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1 class="page-title">My Bookings</h1>
+  <span class="result-sub">{{ bookings|length }} booking(s)</span>
+</div>
+
+<div class="filter-pills">
+  <a href="{{ url_for('my_bookings', status='all', category=category_filter) }}"
+     class="pill-link {% if status_filter == 'all' %}active{% endif %}">All Statuses</a>
+  <a href="{{ url_for('my_bookings', status='confirmed', category=category_filter) }}"
+     class="pill-link {% if status_filter == 'confirmed' %}active{% endif %}">Confirmed</a>
+  <a href="{{ url_for('my_bookings', status='cancelled', category=category_filter) }}"
+     class="pill-link {% if status_filter == 'cancelled' %}active{% endif %}">Cancelled</a>
+
+  <span style="width: 1px; background: var(--border); margin: 0 0.25rem;"></span>
+
+  {% for cat in ['all', 'bus', 'train', 'flight', 'hotel'] %}
+    <a href="{{ url_for('my_bookings', status=status_filter, category=cat) }}"
+       class="pill-link {% if category_filter == cat %}active{% endif %}">
+      {{ 'All Types' if cat == 'all' else cat|title }}
+    </a>
+  {% endfor %}
+</div>
+
+<div class="result-list">
+  {% for booking in bookings %}
+    <div class="card result-card">
+      <div class="result-meta">
+        <div class="result-title">
+          {{ booking.title }}
+          <span class="badge badge-category">{{ booking.category }}</span>
+          <span class="badge {% if booking.status == 'Confirmed' %}badge-confirmed{% else %}badge-cancelled{% endif %}">
+            {{ booking.status }}
+          </span>
+        </div>
+        <div class="result-route">{{ booking.route_or_location }}</div>
+        <div class="result-sub">
+          Ref: <strong>{{ booking.booking_id }}</strong> &bull; Date: {{ booking.travel_date }}
+          {% if booking.selected_seats %}
+            &bull; Seats: {{ booking.selected_seats|join(', ') }}
+          {% elif booking.selected_option %}
+            &bull; {{ booking.selected_option }}
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="result-price-box">
+        <div class="price-tag">₹{{ "%.2f"|format(booking.total_price) }}</div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <a href="{{ url_for('booking_summary', booking_id=booking.booking_id) }}" class="btn btn-outline btn-sm">
+            View Summary
+          </a>
+          {% if booking.status == 'Confirmed' %}
+            <form method="post" action="{{ url_for('cancel_booking_view', booking_id=booking.booking_id) }}"
+                  onsubmit="return confirm('Cancel booking {{ booking.booking_id }}?');">
+              <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <p style="margin-bottom: 0.75rem;">You have no bookings matching these filters yet.</p>
+      <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">Explore Trips &amp; Stays</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

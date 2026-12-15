@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Booking Summary {{ booking.booking_id }} — TravelGo{% endblock %}
+
+{% block content %}
+<div class="summary-box card">
+  <div class="section-header" style="margin-bottom: 1rem;">
+    <div>
+      <span class="badge badge-category">{{ booking.category }}</span>
+      <span class="badge {% if booking.status == 'Confirmed' %}badge-confirmed{% else %}badge-cancelled{% endif %}">
+        {{ booking.status }}
+      </span>
+      <h1 class="page-title" style="margin-top: 0.4rem;">Booking Summary</h1>
+      <p class="result-sub">Reference ID: <strong>{{ booking.booking_id }}</strong></p>
+    </div>
+    <button type="button" onclick="window.print()" class="btn btn-outline btn-sm no-print">Print Summary</button>
+  </div>
+
+  <div class="summary-row">
+    <span>Service</span>
+    <strong>{{ booking.title }}</strong>
+  </div>
+  <div class="summary-row">
+    <span>Route / Location</span>
+    <span>{{ booking.route_or_location }}</span>
+  </div>
+  <div class="summary-row">
+    <span>Passenger / Guest</span>
+    <span>{{ booking.passenger_name }} ({{ booking.contact_phone }})</span>
+  </div>
+  <div class="summary-row">
+    <span>{% if booking.category == 'hotel' %}Check-In Date{% else %}Travel Date{% endif %}</span>
+    <span>{{ booking.travel_date }}</span>
+  </div>
+
+  {% if booking.departure %}
+    <div class="summary-row">
+      <span>Schedule</span>
+      <span>{{ booking.departure }} &rarr; {{ booking.arrival }}</span>
+    </div>
+  {% endif %}
+
+  {% if booking.selected_seats %}
+    <div class="summary-row">
+      <span>Selected Seats</span>
+      <strong>{{ booking.selected_seats|join(', ') }}</strong>
+    </div>
+  {% endif %}
+
+  {% if booking.selected_option %}
+    <div class="summary-row">
+      <span>{% if booking.category == 'hotel' %}Room Type{% else %}Class{% endif %}</span>
+      <span>{{ booking.selected_option }}</span>
+    </div>
+  {% endif %}
+
+  {% if booking.nights %}
+    <div class="summary-row">
+      <span>Stay Duration</span>
+      <span>{{ booking.nights }} night(s) &times; {{ booking.rooms }} room(s)</span>
+    </div>
+  {% endif %}
+
+  <div class="summary-row">
+    <span>Unit Price &times; Quantity</span>
+    <span>₹{{ "%.2f"|format(booking.unit_price) }} &times; {{ booking.quantity }}</span>
+  </div>
+  <div class="summary-row">
+    <span>Taxes &amp; Fees</span>
+    <span>₹{{ "%.2f"|format(booking.taxes) }}</span>
+  </div>
+  <div class="summary-row total">
+    <span>Total Paid</span>
+    <span>₹{{ "%.2f"|format(booking.total_price) }}</span>
+  </div>
+
+  <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; flex-wrap:wrap; gap:0.75rem;">
+    <a href="{{ url_for('my_bookings') }}" class="btn btn-outline">View My Bookings</a>
+
+    {% if booking.status == 'Confirmed' %}
+      <form method="post" action="{{ url_for('cancel_booking_view', booking_id=booking.booking_id) }}"
+            onsubmit="return confirm('Are you sure you want to cancel booking {{ booking.booking_id }}?');">
+        <input type="hidden" name="next" value="summary">
+        <button type="submit" class="btn btn-danger">Cancel Booking</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
